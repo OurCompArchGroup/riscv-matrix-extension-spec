@@ -51,6 +51,7 @@ Configuration supplies effective width as described in <<xevu-configuration>>.
 | nclip.imm / nsrl.imm | 000/001; 8/16 | Source width=2*SEW, destination width=SEW
 | zext2 / sext2 | 001/010; 16/32 | Source width=SEW/2, destination width=SEW
 | All eighteen low-precision conversions | 010; 32/m1 | Logical value count with FP32 or packed byte/nibble/halfword operands as specified in <<xevu-low-precision>>
+| mul.f32.e4m3 | 010; 32/m1 | Two E4M3FN byte streams to one FP32 word stream (<<xevu-packed-product>>)
 | block.amax / block.pack | 010; 32/m1 | Fixed 64 / 16 FP32 source values; destinations and descriptor fields follow <<xevu-block-quantization>>
 |===
 

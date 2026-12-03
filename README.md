@@ -41,7 +41,7 @@ Instructions, and Instruction Encoding List.
 | B.2 Programmer's Model | `spec/xevu_program_model.adoc`, including `spec/xevu_memory_sync.adoc` | Vector registers, configuration ABI 2, ten CSRs, execution, memory and exception rules, and context management |
 | B.3 Instruction Format | `spec/xevu_encoding.adoc` | Custom-0 formats, operand fields, and encoding legality |
 | B.4 Instructions | `spec/xevu_instructions.adoc` | Arithmetic, RVV-mapped math/width conversions, packed INT8/UINT8/FP8/FP4/BF16 conversions, block quantization helpers, completion, memory handoff, and a softmax-like example |
-| B.5 Instruction Encoding List | `spec/xevu_instruction_list.adoc` | All 92 assigned operation selectors and reserved selectors |
+| B.5 Instruction Encoding List | `spec/xevu_instruction_list.adoc` | All 95 assigned operation selectors and reserved selectors |
 
 The appendix is a concise ISA reference: common rules are stated once,
 operation selectors are grouped by family, and backend algorithms and
@@ -57,7 +57,7 @@ including the original six conversions at 0x70-0x75 and their EVCAP[29]
 meaning. The upstream block operations occupy 0x76/0x77 with EVCAP[30];
 additional raw conversions use 0x27-0x2c with EVCAP[31], additional MX
 conversions use 0x78-0x7b with EVCAP[32], and BF16 uses 0x2d/0x2e with
-EVCAP[33]. The complete list contains 92 assigned selectors.
+EVCAP[33]. The complete list contains 95 assigned selectors.
 
 The conversion contract covers both directions, packed byte/nibble/halfword
 layout, supplied UE8M0 scales, fixed RNE, NaNs, saturation, and flags.

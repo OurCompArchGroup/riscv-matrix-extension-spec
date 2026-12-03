@@ -115,9 +115,9 @@ writes do not clear registers: initialize or restore before sharing a context.
 
 EVCAP[7:0]=2; bits 16/17/18 advertise 8/16/32-bit widths; bit 26 advertises
 gather-immediate, bit 27 scalar VL return, bit 28 RVV-mapped math and
-width conversions. Bits 29-33 identify independent operation groups:
+width conversions. The following bits identify available operation groups.
 
-.Conversion and block capabilities
+.Low-precision capabilities
 [cols="1,6,3",options="header"]
 |===
 | Bit | Required operations | funct7 selectors
@@ -126,12 +126,17 @@ width conversions. Bits 29-33 identify independent operation groups:
 | 31 | Additional raw UINT8, INT8/UINT8 expansion, and E2M1/E5M2 directions | 27-2c
 | 32 | Additional MXE5M2 encoding and all three scaled FP32 reconstructions | 78-7b
 | 33 | Both FP32/BF16 conversion directions | 2d-2e
+| 34 | Packed same-width BF16 add and multiply | 7c-7d
+| 35 | Retired evaluation profile. Reads zero. | —
+| 36 | Matrix operand conversions and G32 dots | 7e, family 7
+| 37 | Packed E4M3FN multiplication with FP32 elementwise results | 2f
+| 38 | Reserved. Reads zero. | —
 |===
 
 A set bit promises every member of that group. A clear bit makes all
 members unsupported; advertising one group does not imply any other.
 The meaning of bit 29 is unchanged. Software must use 64-bit masks for
-EVCAP, including bits 32 and 33. These additions do not change ABI 2
+EVCAP, including bits 32 through 38. These additions do not change ABI 2
 or add saved context state. Legacy bit 24 reads one but
 defines no additional feature, especially no matrix-data interface.
 Opcode-specific width restrictions still apply. EVCAUSE codes are
