@@ -68,6 +68,14 @@ mfence                       # Ensure non-matrix memory data is visible to the
 
 `mrelease` increments the sync register by one. It does not commit until all in-flight matrix store instructions from the current thread have been made visible to subsequent vector and scalar loads, ensuring that memory written by those stores is observable before the release count advances.
 
+In the XSAI integrated implementation that also provides XEVU, `mrelease`
+has an additional same-hart completion guarantee: the AMU does not deliver a
+release to the matrix unit until all older EVU commands have completed,
+including final physical STORE responses and status publication. This does
+not change the instruction encoding or base Zmasync behavior on systems
+without XSAI EVU. Software that consumes an EVU result uses a subsequent
+`macquire` with the matching sync register and threshold.
+
 `macquire` blocks until the sync register value is greater than or equal to the threshold supplied in an integer register. In a pipelined GEMM schedule, this acts as the completion check for the current matrix-engine work item. Once `macquire` succeeds, the software can treat the current matrix result as finished and visible to the non-matrix units. At that point, the matrix engine may continue with the next block, while vector or scalar code consumes the completed result for post-processing such as precision promotion.
 
 `mfence` is the reverse-direction companion to `macquire`. It is a single-hart, intra-core visibility barrier that guarantees memory data produced outside the matrix engine is visible to subsequent matrix-engine memory operations. `mfence` does not use a sync register and does not define any cross-hart or system-wide ordering semantics.

@@ -615,6 +615,15 @@ same-hart synchronization; cross-hart publication uses platform protocols.
 | EVU to matrix | Wait for EVU completion, then issue `mfence` when using Zmasync, before the matrix load.
 |===
 
+Selector `1a` is reserved and is not an XEVU completion instruction. In the
+XSAI integration, `mrelease syncN` is delivered to the matrix unit only after
+all older EVU commands have completed, including final physical STORE
+responses and architectural status publication. A subsequent
+`macquire syncN, threshold` waits for the corresponding release notification.
+This integration guarantee is same-hart and does not provide cross-hart
+publication. It does not change the base Zmasync encoding or release behavior
+for implementations without XSAI EVU.
+
 Synchronous matrix execution uses its defined store-completion boundary.
 Matrix results require an explicit store and EVU load; synchronization
 alone never transfers an accumulator into the EVU register file.
