@@ -19,7 +19,7 @@ and configuration/context ABI 2; it is not a ratified RISC-V extension.
 ordinary data, not an implicit mask. `x0`-`x31` denote scalar GPRs.
 The mnemonics are documentation notation; current software uses `.insn`.
 Execution width, lanes, banks, and queues are implementation details.
-Completion synchronization uses `xv.fence`.
+The XSAI completion boundary uses AMU release and acquire.
 Numerical limitations are identified with their operations.
 
 include::xevu_program_model.adoc[]
