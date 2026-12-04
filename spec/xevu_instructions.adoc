@@ -354,8 +354,13 @@ into EFFLAGS. Neither operation sets DZ. A signaling NaN, opposite
 infinities in addition, or zero times infinity returns canonical 0x7fc0
 and sets NV. Other NaN inputs return 0x7fc0. Finite overflow returns
 signed infinity and sets OF and NX. Preserve gradual underflow. For
-these operations UF requires an inexact result whose delivered BF16
-exponent is zero. An inexact result rounded up to 0x0080 sets NX alone.
+these operations, detect tininess after rounding to BF16 precision as if
+the exponent were unbounded, before rounding to the bounded BF16 exponent
+range. UF requires both this tininess result and NX. Therefore an inexact
+result that rounds to 0x0080 can still set UF|NX when the unbounded-exponent
+rounding remains below the minimum normal. For example,
+0x0080 * 0x3f7f produces 0x0080 with UF|NX, while
+0x0092 * 0x3f60 produces 0x0080 with NX only.
 Exact cancellation in addition gives +0 under RNE, while -0 plus -0
 gives -0. Multiplication uses the XOR of operand signs for zero.
 
