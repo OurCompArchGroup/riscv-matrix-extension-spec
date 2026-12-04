@@ -24,11 +24,12 @@ independent of Zames custom-1. Vector register indices are five bits.
 | MXFP conversion | vs2 | Scale vector register | 010 | vd
 | Block absolute maxima | vs2 | Quarter (0..3) | 010 | vd
 | Block FP4 pack | vs2 | Control-word GPR | 010 | vd
+| Packed BF16 add/multiply or E4M3FN widening multiply | vs2 | vs1 | 010 | vd
+| Matrix operands (`xv.native`) | Vector A | Descriptor GPR | 010 | Vector D
 | Load/store | 0 | Base GPR | VSEW | Vector data
 | Gather immediate | vs2 | uimm5 | VSEW | vd
 | Set immediate type | VTYPE[4:0] | AVL GPR | VTYPE[7:5] | rd
 | Set register type | VTYPE GPR | AVL GPR | 111 | rd
-| Fence | 0 | 0 | 000 | 0
 |===
 
 F3=000/001/010 encodes 8/16/32 bits for ordinary integer, memory, and

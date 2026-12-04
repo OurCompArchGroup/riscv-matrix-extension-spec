@@ -57,14 +57,17 @@ including the original six conversions at 0x70-0x75 and their EVCAP[29]
 meaning. The upstream block operations occupy 0x76/0x77 with EVCAP[30];
 additional raw conversions use 0x27-0x2c with EVCAP[31], additional MX
 conversions use 0x78-0x7b with EVCAP[32], and BF16 uses 0x2d/0x2e with
-EVCAP[33]. The complete list contains 95 assigned selectors.
+EVCAP[33]. Revision 0.6 adds packed BF16 arithmetic, an E4M3FN widening
+multiply, and matrix operand conversions and dot products. It retires
+`xv.fence` (0x1a), bringing the total to 95 assigned selectors. Software
+using that instruction must switch to the XSAI Zmasync release/acquire
+sequence or read EVSTATUS to drain older EVU work.
 
 The conversion contract covers both directions, packed byte/nibble/halfword
 layout, supplied UE8M0 scales, fixed RNE, NaNs, saturation, and flags.
 The block helpers specify four absolute maxima and FP32-multiply-to-E2M1
 packing with a VRF descriptor selected by a GPR control word. They add no
-saved context state. Scalar-GPR slide offsets and FENCE completion from
-revision 0.3 remain; selector 0x19 stays illegal. Zames `mmacc`, TR/ACC,
+saved context state. Slide offsets use scalar GPRs. Zames `mmacc`, TR/ACC,
 and Zmasync are unchanged. This document specifies software-visible behavior;
 RTL validation and implementation timing are recorded by the implementation
 projects.

@@ -68,7 +68,8 @@ state only: no public masked form is defined. Legal VL=0 data operations
 access no data, change no elements, and accrue no flags; an empty reduction
 does not copy its seed. Block operations require their specified nonzero
 VL and reject VL=0. E0 uses local length one when VL is nonzero,
-otherwise zero, without changing global VL. There is no EVU VSTART.
+otherwise zero, without changing global VL. EVU execution starts at element
+zero independently of the CPU RVV `vstart` CSR.
 
 [[xevu-csrs]]
 ==== Control and Status Registers
@@ -136,8 +137,9 @@ width conversions. The following bits identify available operation groups.
 A set bit promises every member of that group. A clear bit makes all
 members unsupported; advertising one group does not imply any other.
 The meaning of bit 29 is unchanged. Software must use 64-bit masks for
-EVCAP, including bits 32 through 38. These additions do not change ABI 2
-or add saved context state. Legacy bit 24 reads one but
+EVCAP, including bits 32 through 38. The ABI field identifies the
+configuration and saved-context layout. Revision 0.6 uses layout 2.
+Legacy bit 24 reads one but
 defines no additional feature, especially no matrix-data interface.
 Opcode-specific width restrictions still apply. EVCAUSE codes are
 0 none, 1 illegal operation, 2 access violation, 3 translation fault,
