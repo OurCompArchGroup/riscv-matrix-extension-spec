@@ -1,4 +1,4 @@
-Mzero instruction sets the destination register to zero.
+`mzero` clears the entire destination register, including its scale plane, if present.
 
 The instruction does not modify the destination register's `mcfg` state. Software shall program the destination `mcfg` explicitly by `msetcfg` before using the zeroed register in a configured matrix operation.
 

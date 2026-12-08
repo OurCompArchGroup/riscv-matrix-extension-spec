@@ -8,7 +8,9 @@ The effective element widths stem:[EW_A], stem:[EW_B], and stem:[EW_C] are deter
 
 The transposed variants `mlat` / `mlbt` / `mlct` and `msat` / `msbt` / `msct` use the same tile shapes as their non-transposed counterparts, but interpret memory layout in transpose mode.
 
-The whole-register variants use the same matrix-class selection and the same register-class rules as the tile variants. They transfer the entire architectural register state selected by the instruction.
+The whole-register variants use the same matrix-class selection and the same register-class rules as the tile variants. They transfer the entire data or scale image selected by the instruction.
+
+For MXFP4 with `mtilek=35`, each active row uses two scale bytes. Group 1 covers elements 32–34.
 
 Taking TLEN=512, TRLEN=128, and ALEN=512 as an example:
 

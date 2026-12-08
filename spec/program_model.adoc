@@ -16,7 +16,7 @@ The matrix extension introduces the following architectural state:
 | Category | Name | Address | Privilege | Description
 
 .3+| Matrix Registers
-| tr0-tr3    | 0x0-0x3 | - | Tile registers (TLEN bits each), store input matrices A and B
+| tr0-tr3    | 0x0-0x3 | - | Tile registers (TLEN data bits each), store input matrices A and B
 | acc0-acc3  | 0x4-0x7 | - | Accumulation registers (ALEN bits each), store output matrix C
 2+| _Total: 8 matrix registers_ 2+|
 
@@ -30,7 +30,7 @@ The matrix extension introduces the following architectural state:
 | mtilem     | 0xcc4 | URO | Tile length in m direction
 | mtilen     | 0xcc5 | URO | Tile length in n direction
 | mtilek     | 0xcc6 | URO | Tile length in k direction
-| tlenb     | 0xcc1 | URO | Tile register size, TLEN bits
+| tlenb     | 0xcc1 | URO | Tile register data size in bytes (TLEN/8)
 | trlenb    | 0xcc2 | URO | Tile register row size, TRLEN bits
 | alenb     | 0xcc3 | URO | Accumulation register size, ALEN bits
 2+| _Total: 7 CSRs_ 2+|
@@ -107,9 +107,9 @@ Encoding table `table_sel = 0` is defined below. Other encoding tables are selec
 | 1010 | `bf16`
 | 1011 | `tf32`
 | 1100 | `fp32`
-| 1101 | `fp2pack4`
-| 1110 | `fp2pack5`
-| 1111 | Reserved
+| 1101 | `mxint4`
+| 1110 | `mxfp8e5m2`
+| 1111 | `mxfp8e4m3`
 |===
 
 When software programs an `mcfg` register, selecting a configuration that is not supported by the implementation raises an illegal instruction exception immediately at the `msetcfg` operation. The set of supported matrix operation capabilities is reported through the matrix capability description in the device tree, using the naming rules defined by the relevant instruction chapters.
@@ -124,7 +124,7 @@ For matrix multiply capabilities, the capability string uses the format `<input_
 
 Integer type tokens use `i<width>` for signed integer types and `u<width>` for unsigned integer types, for example `i8`, `u8`, `i32`, or `u32`.
 
-Floating-point type tokens use direct names. Supported token forms include `nvfp4`, `mxfp4`, `fp8e4m3`, `fp8e5m2`, `fp16`, `bf16`, `fp32`, `fp64`, and `tf32`.
+Floating-point and block-scaled type tokens use direct names. Supported token forms include `nvfp4`, `mxfp4`, `mxint4`, `mxfp8e5m2`, `mxfp8e4m3`, `fp8e4m3`, `fp8e5m2`, `fp16`, `bf16`, `fp32`, `fp64`, and `tf32`.
 
 The concrete set of currently programmable operand and accumulator types is determined by the defined `mcfg` encoding tables. A token form may be reserved by the capability naming scheme even when the current simplified specification does not define a corresponding `mcfg` encoding for it.
 
