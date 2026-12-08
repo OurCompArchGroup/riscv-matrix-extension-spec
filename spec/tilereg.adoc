@@ -1,9 +1,28 @@
 The matrix extension adds 4 architectural **Tile Registers** (tr0-tr3) for input tile matrices and 4 architectural *Accumulation Registers* (acc0-acc3) for output accumulation matrices.
 
-A **Tile Register** has a fixed TLEN bits of state, where each row has TRLEN bits, giving stem:[ROWNUM = TLEN / TRLEN] rows. The active tile dimensions are configured at runtime by `mtilem/mtilek/mtilen`. When used for matrix A, the active region is stem:[M \times K]; when used for matrix B, it is stem:[N \times K]. The maximum dimensions are stem:[M \le ROWNUM], stem:[N \le ROWNUM], and stem:[K \le TRLEN / EW] (EW is the element width in bits).
+A **Tile Register** holds TLEN bits of matrix data, where each row has TRLEN bits, giving stem:[ROWNUM = TLEN / TRLEN] rows. The active tile dimensions are configured at runtime by `mtilem/mtilek/mtilen`. When used for matrix A, the active region is stem:[M \times K]; when used for matrix B, it is stem:[N \times K]. The maximum dimensions are stem:[M \le ROWNUM], stem:[N \le ROWNUM], and stem:[K \le TRLEN / EW] (EW is the element width in bits).
 
 An **Accumulation Register** has a fixed ALEN bits of state, where each row has ARLEN bits, giving the same stem:[ROWNUM] rows as tile registers. The accumulation register stores the output matrix C, with active region stem:[M \times N]. The maximum dimensions are stem:[M \le ROWNUM] and stem:[N \le ARLEN / EW].
 
 The ARLEN is derived by stem:[ROWNUM \times ELEN]. The element size of accumulation registers should not be bigger than ELEN. When the output element width equals ELEN, each row of the accumulation register holds exactly ROWNUM elements, making the maximum N dimension equal to ROWNUM, same as the maximum M dimension. Operations with element width exceeding ELEN will raise an illegal instruction exception.
 
 image::register.svg[register, align=center]
+
+[[sec-block-scales]]
+==== Block Scales
+
+On a hart that supports a block-scaled format, each TR has one scale plane shared by its A and B operand roles. The plane has ROWNUM rows. Element `[r,k]` uses scale byte `[r,floor(k/G)]`, where `k` counts from the start of the tile and G is the group size. Each active row uses `ceil(mtilek/G)` scale bytes, including one for a partial final group.
+
+[cols="3,1,1,2",options="header"]
+|===
+| Operand format | EW (bits) | G (elements) | Scale encoding
+| `nvfp4` | 4 | 16 | Unsigned E4M3
+| `mxfp4`, `mxint4` | 4 | 32 | UE8M0
+| `mxfp8e5m2`, `mxfp8e4m3` | 8 | 32 | UE8M0
+|===
+
+The size of a full scale row in bytes is the maximum of `ceil(floor(TRLEN/EW)/G)` over the block-scaled formats supported by the hart. The whole-scale image contains ROWNUM full scale rows.
+
+MXFP4, both MXFP8 formats, and UE8M0 follow the https://www.opencompute.org/documents/ocp-microxcaling-mx-specification-v1-1-0/[OCP MicroXcaling (MX) Specification, v1.1, sections 4 and 5]. An MXINT4 element has unscaled value `q/4`, where `q` is its signed four-bit two's-complement encoding.
+
+NVFP4 uses E2M1 elements. Its scale exponent `e` occupies bits 6–3 and its fraction `f` occupies bits 2–0. For `e=0`, the scale is stem:[f \times 2^{-9}]. For `e=15` and `f=7`, it is NaN. Otherwise it is stem:[(1+f/8) \times 2^{e-7}]. Arithmetic ignores bit 7. Scale loads and stores preserve all eight bits.
