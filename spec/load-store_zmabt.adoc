@@ -10,7 +10,7 @@ The transposed variants `mlat` / `mlbt` / `mlct` and `msat` / `msbt` / `msct` us
 
 The whole-register variants use the same matrix-class selection and the same register-class rules as the tile variants. They transfer the entire data or scale image selected by the instruction.
 
-For MXFP4 with `mtilek=35`, each active row uses two scale bytes. Group 1 covers elements 32–34.
+For MXFP4 with `mtilek=34`, each active row uses two scale bytes. Group 1 covers elements 32–33.
 
 Taking TLEN=512, TRLEN=128, and ALEN=512 as an example:
 

@@ -16,6 +16,10 @@ The active tile shape is based on stem:[C = A \times B^T]:
 - B matrix tile shape: stem:[mtilen \times mtilek]
 - C matrix tile shape: stem:[mtilem \times mtilen]
 
+Let W be the stored width in bits of each data or scale element transferred. A scale tile has `ceil(mtilek/G)` columns (<<sec-block-scales>>).
+
+For a nonempty tile load or store, software should ensure that the active row and column counts are each multiples of `8/gcd(W,8)`. Otherwise, the transfer behavior is UNSPECIFIED. This condition alone does not raise an illegal instruction exception.
+
 ==== Normal Load/Store Instructions
 
 ```
