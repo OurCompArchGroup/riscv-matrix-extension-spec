@@ -59,7 +59,8 @@ A tile scale transfer requires a supported block-scaled format. An otherwise leg
 
 ==== Whole Register Load/Store Instructions
 
-A non-transposed data or scale load or store selects whole-register access when the value read from `rs2` is zero. Its `.whole` assembly alias encodes `rs2=x0`.
+A non-transposed data or scale load or store transfers the whole register if and only if `rs2` encodes `x0`. The `.whole` assembly aliases specify this encoding.
+If `rs2` names any other register and `x[rs2] = 0`, the instruction transfers a tile with zero byte stride.
 
 ```
 mla.whole md, (rs1)       # load whole A register
