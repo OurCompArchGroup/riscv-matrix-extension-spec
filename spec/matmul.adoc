@@ -28,4 +28,4 @@ For a block-scaled input, each active input element uses the scale for its row a
 
 For an otherwise legal operation with `mtilek=0`, active accumulator elements retain their values and no arithmetic flags accrue.
 
-A NaN scale on either input of an active group gives the corresponding output element the destination format's canonical quiet NaN, regardless of the group's data. The NaN scale itself raises no exception. Other active groups accrue flags normally. UE8M0 scale decoding and exponent addition raise no flags.
+A NaN scale on either input of an active group gives the corresponding output element the destination format's canonical quiet NaN. The group and all subsequent K groups for that output element perform no multiplication or accumulation and accrue no flags. Flags accrued by earlier groups are retained. UE8M0 scale decoding and exponent addition raise no flags.

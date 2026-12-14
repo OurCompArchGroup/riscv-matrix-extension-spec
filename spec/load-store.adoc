@@ -55,7 +55,7 @@ msct ms3, (rs1), rs2     # store C tile, transpose mode
 
 Scale transfers use the same register operands and active rows as the corresponding A or B data transfer. For scale byte `[r,g]` (<<sec-block-scales>>), the address is `x[rs1] + r × x[rs2] + g`, or `x[rs1] + g × x[rs2] + r` for a transposed transfer. Tile loads update only the active elements of the selected data or scale plane.
 
-A tile scale transfer requires a supported block-scaled format. An otherwise legal tile transfer with zero active rows or columns accesses no memory. On a hart that supports no block-scaled format, every scale load or store raises an illegal instruction exception, including whole-scale transfers.
+A tile scale transfer requires the target TR's `mcfg` to select a supported block-scaled format. If the required format does not match `mcfg`, the instruction raises an illegal instruction exception. An otherwise legal tile transfer with zero active rows or columns accesses no memory. On a hart that supports no block-scaled format, every scale load or store raises an illegal instruction exception, including whole-scale transfers.
 
 ==== Whole Register Load/Store Instructions
 
