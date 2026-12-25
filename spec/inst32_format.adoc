@@ -165,7 +165,7 @@ The load/store instruction category uses `func3 = 001`. Types are not encoded in
 
 The `func4` field is partitioned as follows:
 
-- `func4[3]`: `whole`
+- `func4[3]`: `scale`
 - `func4[2]`: `transpose`
 - `func4[1:0]`: matrix kind
 
@@ -180,7 +180,7 @@ Matrix-kind encoding:
 | 11 | Reserved
 |===
 
-The `whole` bit is only defined for load/store instructions. Whole-register access with `transpose=1` is reserved.
+Setting `func4[3]` (instruction bit 31) selects the scale plane. Scale accesses to matrix kind C are reserved.
 
 ===== Load/Store-Normal Format
 
@@ -201,31 +201,12 @@ The `whole` bit is only defined for load/store instructions. Whole-register acce
 
 ===== Load/Store-Transpose Format
 
-This format uses the same field layout as the normal load/store format, with `func4[2]=1` and `func4[3]=0`.
-
-===== Load/Store-Whole Format
-
-This format uses the same field layout as the normal load/store format, with `func4[3]=1` and `func4[2]=0`. Whole-register instructions do not use a stride; the `rs2` field must be `x0` (`00000`).
-
-[wavedrom, ,svg]
-....
-{reg: [
-  {bits: 7,  name: 'opcode', attr: '0101011', type: 8},
-  {bits: 3,  name: 'md/ms3/msf', type: 2},
-  {bits: 2,  name: '0', attr: '00', type: 8},
-  {bits: 3,  name: 'func3', attr: '001', type: 8},
-  {bits: 5,  name: 'rs1', type: 3},
-  {bits: 5,  name: '0', attr: '00000', type: 8},
-  {bits: 1,  name: 'l/s', type: 6},
-  {bits: 2,  name: '0', attr: '00', type: 8},
-  {bits: 4,  name: 'func4', type: 5}
-], config: {lanes: 1, hspace: 1000}}
-....
+This format uses the same field layout as the normal load/store format, with `func4[2]=1`.
 
 .Load/Store Instructions (`func3=001`)
 [cols="^1,^1,^1,^2,^8"]
 |===
-| *whole* | *transpose* | *l/s* | *kind* | *Instruction*
+| *scale* | *transpose* | *l/s* | *kind* | *Instruction*
 | 0 | 0 | 0 | 00 | mla
 | 0 | 0 | 0 | 01 | mlb
 | 0 | 0 | 0 | 10 | mlc
@@ -238,13 +219,15 @@ This format uses the same field layout as the normal load/store format, with `fu
 | 0 | 1 | 1 | 00 | msat
 | 0 | 1 | 1 | 01 | msbt
 | 0 | 1 | 1 | 10 | msct
-| 1 | 0 | 0 | 00 | mla.whole
-| 1 | 0 | 0 | 01 | mlb.whole
-| 1 | 0 | 0 | 10 | mlc.whole
-| 1 | 0 | 1 | 00 | msa.whole
-| 1 | 0 | 1 | 01 | msb.whole
-| 1 | 0 | 1 | 10 | msc.whole
-| 1 | 1 | 0/1 | 00-10 | Reserved
+| 1 | 0 | 0 | 00 | mlascale
+| 1 | 0 | 0 | 01 | mlbscale
+| 1 | 0 | 1 | 00 | msascale
+| 1 | 0 | 1 | 01 | msbscale
+| 1 | 1 | 0 | 00 | mlascalet
+| 1 | 1 | 0 | 01 | mlbscalet
+| 1 | 1 | 1 | 00 | msascalet
+| 1 | 1 | 1 | 01 | msbscalet
+| 1 | 0/1 | 0/1 | 10 | Reserved
 |===
 
 ==== Matrix Multiplication Instructions
