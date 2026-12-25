@@ -132,12 +132,13 @@ width conversions. The following bits identify available operation groups.
 | 36 | Matrix operand conversions and G32 dots | 7e, family 7
 | 37 | Packed E4M3FN multiplication with FP32 elementwise results | 2f
 | 38 | Reserved. Reads zero. | —
+| 39 | Block-scaled matrix operands (requires bit 36) | 7e, family 7 modes 29, 30 and 32-36
 |===
 
 A set bit promises every member of that group. A clear bit makes all
-members unsupported; advertising one group does not imply any other.
+members unsupported. Only explicitly listed dependencies are implied.
 The meaning of bit 29 is unchanged. Software must use 64-bit masks for
-EVCAP, including bits 32 through 38. The ABI field identifies the
+EVCAP, including bits 32 through 39. The ABI field identifies the
 configuration and saved-context layout. Revision 0.6 uses layout 2.
 Legacy bit 24 reads one but
 defines no additional feature, especially no matrix-data interface.
