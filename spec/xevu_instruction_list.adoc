@@ -34,7 +34,7 @@ does not imply completed whole-system validation.
 | Block quantization | `76:block.amax`, `77:block.pack`
 | Additional MXFP conversions | `78:cvt.mxe5m2.f32`, `79:cvt.f32.mxe4m3`, `7a:cvt.f32.mxe5m2`, `7b:cvt.f32.mxfp4`
 | Packed BF16 arithmetic | `7c:bf16.add`, `7d:bf16.mul`
-| Matrix operand conversions and G32 dots | `7e:native` (<<xevu-matrix-operands>>)
+| Matrix operand conversions and G16/G32 dots | `7e:native` (<<xevu-matrix-operands>>)
 |===
 
 Selectors 60-6e, including the three E0 forms, comprise the 15 additions
