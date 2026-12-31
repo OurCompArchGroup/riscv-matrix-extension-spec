@@ -74,6 +74,9 @@ include::instruction_list.adoc[]
 include::zmasync_appendix.adoc[]
 [appendix]
 include::xevu_appendix.adoc[]
+
+[appendix]
+include::evu_rvv.adoc[]
 //include::inst-list.adoc[]
 //the index must precede the bibliography
 //include::index.adoc[]

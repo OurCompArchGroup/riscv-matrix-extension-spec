@@ -1,0 +1,107 @@
+[[evu-native-rvv]]
+== Native RVV EVU (experimental implementation profile)
+
+=== Target and standard instructions
+
+This optional target executes the hart's vector instructions. It shares
+`v0` through `v31`, `vl`, `vtype`, `vstart`, `vxrm` and `vxsat` with
+the custom operations below. There is no second register file or scale CSR.
+Select the target before assembling: this CUSTOM-0 map and the external
+`xv.*` ABI 2 map in <<xevu>> are alternatives, not two decoders to enable
+together. Recompile external-EVU code; neither `xv.*` completion commands
+nor its private CSRs are part of this interface.
+
+The current implementation uses VLEN=4096 and ELEN=32. It implements selected
+RISC-V Vector 1.0 encodings, targeting Zve32f. Do not advertise V, Zve32x
+or Zve32f on this basis. For example, segment transfers and vector integer
+divide/remainder are missing even for Zve32x. The following is a coverage
+summary, not a claim of complete standard extensions.
+
+* OP-V (`0x57`): `vsetvli`, `vsetivli`, `vsetvl`, selected integer and
+  floating-point arithmetic, comparisons, reductions, mask logic, slides,
+  gathers, widening and narrowing. Standard floating-point operations use
+  the hart's rounding mode unless the instruction overrides it.
+* The BF16 forms use standard Zvfbfmin conversion and Zvfbfwma multiply-add
+  encodings. `vfwmaccbf16.vv` and `.vf` accumulate into FP32 with a single
+  rounding. Use e16, mf2 through m4, zero `vstart` and a disjoint double-width
+  destination. Box the BF16 scalar in FLEN=32 for `.vf`. Optional FP16 support
+  is independent of these operations.
+* Vector loads and stores (`0x07`, `0x27`) use ordinary authorized physical
+  memory. The port requires safe whole-line reads and no late faults. The
+  element walk records the first denied active index in `vstart`. There is
+  no MMIO, address translation or direct transfer to matrix TR or ACC.
+
+Submit only irrevocable instructions. Decode uses the latest accepted
+configuration, but scalar VL results and vector state retire in order.
+The core must respect dependencies on returned VL and accumulate `fflags`.
+Younger VRF writes may precede older completions. Before observing or saving
+state for an interrupt or debug, assert `drain`, continue accepting responses
+and servicing memory, and wait for `busy` to clear. Drain does not cancel work.
+
+=== CUSTOM-0 map
+
+All words have `F7[31:25]`, `S2[24:20]`, `S1[19:15]`, `F3[14:12]`,
+`D[11:7]` and `opcode[6:0] = 0x0b`. F7 values below are hexadecimal.
+D names the destination and S2 the data source. S1 is interpreted per row.
+The 45 operations count formats and directions separately, but not operand
+values or masking. Nine lane operations have two mask forms, giving 54
+decode patterns. PACK uses one pattern with a four-bit immediate.
+
+[cols="1,1,3,3",options="header"]
+|===
+|F7 |F3 |Operation |S1
+|12/13 |0, 1, 2 |BF16 add, BF16 multiply, E4M3FN product to FP32 |Second vector
+|12/13 |3 |Approximate base-2 exponential |0: FP16/FP32 by SEW; 1: BF16 at e16
+|12/13 |4–7 |FP32 add, subtract, multiply, maximum |First FP32 element of a vector, captured once
+|14 |0, 1 |FP32 to packed RAW, reverse |RAW format number
+|14 |2 |SCALE: absolute value of S2 element zero to one UE8M0 byte |MX format 0–3
+|14 |4 |AMAX: four absolute maxima over consecutive groups of 16 FP32 values |Quarter q=0–3; write D words 4q through 4q+3
+|15/16 |0–6 |FP32 to MX / MX to FP32; F3 selects format |Vector supplying one UE8M0 scale in byte zero
+|17 |all |Illegal, including at VL=0; no block dot |Unused
+|18/19 |all |PACK.line: index i formed by bit 25 followed by F3 |Descriptor vector, word i
+|===
+
+Unlisted selectors within these groups are illegal. Legal VL=0 operations
+write no data. Use fixed RNE where rounding applies. Unless relaxed below,
+use e32,m1 and `vstart=0`. Keep D disjoint from data sources for E4M3FN
+product, RAW, SCALE, AMAX and MX. Only actual register operands count.
+
+For 12/13 only, bit 25 is `vm`: 12 uses `v0.t`, 13 is unmasked. Inactive
+masked lanes preserve D and raise no flags. Do not use v0 as another
+operand when masked. Align full vector groups to LMUL. BF16 add/multiply
+also accept e16,mf2–m8. EXP2 supports e32,m1–m8 or e16,mf2–m8 (FP16 needs
+half support). BF16 EXP2 widens to FP32, uses the FP32 approximation in
+<<xevu-exp2>>, then narrows to BF16, accruing flags. EXP2 and natural-width
+e16 BF16 arithmetic allow restart. Broadcast supports e32,m1–m8; S1 names
+one register, even inside D. Broadcast cannot restart.
+
+=== Packed data and scale ownership
+
+* RAW numbers 0–7: I8, U8, E4M3FN, E5M2, E2M1, BF16, I4, U4. I4/U4 take
+  at most 16 elements. RAW has no shared scale.
+* MX numbers 0–6: MXFP4, MXINT4 q/4, MXE5M2, MXE4M3, MXINT4 q, MXE2M3,
+  MXE3M2. Number 7 is reserved. Encode divides by the supplied scale;
+  decode multiplies by it. SCALE neither reduces a vector nor changes VL.
+  Issue separate conversions for groups with different scales.
+* MXINT4 q/4 takes up to 32 elements; signed q and both FP6 formats take
+  up to 16. For q/4, even indices occupy low nibbles. At odd VL the final
+  high nibble is preserved; clear D first if zero padding is required.
+* AMAX requires VL=64 and PACK requires VL=16 for nonempty operations.
+  PACK takes S2 group `i mod 4` (16 FP32 elements), uses descriptor bit
+  31 as keep and bits 30:0 as an FP32 multiplier with sign bit cleared.
+  Round products to FP32, replace them with +0 when keep is clear, then
+  round to E2M1. Multiplication flags accrue even when keep is clear.
+  Write only eight-byte slot `i mod 8` in D, earlier element in the low
+  nibble. This descriptor is not a UE8M0 scale.
+
+Example: one group of 32 FP32 inputs in v1, with a previously computed
+UE8M0 scale in v2. The EVU assembler macros take numeric register indices.
+
+[source,asm]
+----
+.include "evu-rvv.inc"
+li t0, 32
+vsetvli zero, t0, e32, m1, tu, mu
+evu.mx EVU_MXINT4_QDIV4, 3, 1, 2     # 16 packed bytes in v3
+evu.mx EVU_MXINT4_QDIV4, 5, 3, 2, 1  # reconstruct 32 FP32 elements in v5
+----

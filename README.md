@@ -31,6 +31,10 @@ The main document entry point is `spec/header.adoc`.
 
 ## Reading the EVU Appendix
 
+For the experimental **single-VRF** target, see [Native RVV EVU](spec/evu_rvv.adoc).
+It shares the hart's vector state and uses a different CUSTOM-0 dialect.
+The table below describes the **external** ABI 2 target only.
+
 Start with `spec/xevu_appendix.adoc`. Like the Zmasync appendix, it follows
 five sections: Overview, Programmer's Model, Instruction Format,
 Instructions, and Instruction Encoding List.
