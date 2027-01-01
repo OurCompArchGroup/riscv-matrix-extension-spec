@@ -307,7 +307,12 @@ The MS field is located at bits [26:25] in both mstatus and sstatus registers.
 |  11       | Dirty
 |=== 
 
-Attempts to execute any matrix instructions, or to access the matrix CSRs raise an illegal instruction exception when MS is set to off. If MS is set to initial or clean, executing any instructions that change the matrix state will change the ms to dirty. 
+When `mstatus.MS` is Off, executing a matrix instruction or accessing a matrix CSR raises an illegal instruction exception.
+
+When `mstatus.MS` is Initial or Clean, an instruction that changes matrix state, including the matrix CSRs, sets `mstatus.MS` to Dirty.
+An implementation may also set `mstatus.MS` from Initial or Clean to Dirty at any time, even when matrix state does not change.
+
+NOTE: Precise tracking of `MS` can reduce context-switch overhead. For example, a legal tile load with zero active rows or columns accesses no memory and updates no destination elements, but may still set `MS` to Dirty.
 
 An implementation can use the activity of the Initial state to influence the choice of power-saving states.
 
